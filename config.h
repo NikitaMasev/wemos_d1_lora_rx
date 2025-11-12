@@ -1,8 +1,8 @@
 #pragma once
 #include <Arduino.h>
 
-#define SELF_ID_DEFAULT 0x02 
-#define DST_ID_DEFAULT 0xFF   // 0xFF = broadcast
+#define SELF_ID_DEFAULT 0x02
+#define DST_ID_DEFAULT 0xFF  // 0xFF = broadcast
 #define BROADCAST_ID 0xFF
 
 // ---- AEAD (32 bytes)----
@@ -11,6 +11,6 @@ static const uint8_t AEAD_KEY[32] = {
   0xbb, 0xcc, 0xdd, 0xee, 0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef, 0xfe, 0xdc, 0xba, 0x98
 };
 
-#define PIN_E32_AUX D7 
-#define PIN_E32_RX D5   //(ESP RX  <- E32 TX)
-#define PIN_E32_TX D6   //(ESP TX  -> E32 RX)
+#define PIN_E32_AUX D7
+#define PIN_E32_RX D5  //(ESP RX  <- E32 TX)
+#define PIN_E32_TX D6  //(ESP TX  -> E32 RX)
