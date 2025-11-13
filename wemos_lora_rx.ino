@@ -2,7 +2,7 @@
 #include <Arduino.h>
 #include <EEPROM.h>
 #include <ESP8266WiFi.h>
-#include <Hash.h> 
+#include <Hash.h>
 #include <WebSocketsClient.h>
 #include <time.h>
 
@@ -64,7 +64,9 @@ void eepromInitOrLoad() {
 
 void connectWiFi() {
   WiFi.mode(WIFI_STA);
-  WiFi.config(0U, 0U, 0U);
+  WiFi.setOutputPower(20.5);
+  WiFi.setSleep(false);
+  WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASS);
 
   Serial.print(F("WiFi connecting"));
@@ -97,6 +99,7 @@ void setupWebSocket() {
   webSocket.begin(WS_HOST, WS_PORT, WS_PATH);
   webSocket.onEvent(webSocketEvent);
   webSocket.setReconnectInterval(5000);
+  webSocket.enableHeartbeat(15000, 3000, 2);  // ping каждые 15s, таймаут 3s, 2 потери = реконнект
 }
 
 void webSocketEvent(WStype_t type, uint8_t* payload, size_t length) {
@@ -146,7 +149,7 @@ void loop() {
   if (catched) {
     lastReceiveMs = now;
   } else {
-    delay(5);
+    yield();
   }
 
   if (now - lastReceiveMs >= LED_TIMEOUT_MS) {
@@ -229,14 +232,14 @@ bool catchFrameFromLora() {
 
 void sendToServer(uint8_t srcId, uint32_t cnt32, const SpiderPayload& pl) {
   if (WiFi.status() != WL_CONNECTED) return;
-  if (!webSocket.isConnected())     return;
+  if (!webSocket.isConnected()) return;
 
   // 1. Собираем расширенный payload = SpiderPayload + ts
   SpiderWsPayload wpl;
-  wpl.temperature     = pl.temperature;
-  wpl.humidity        = pl.humidity;
-  wpl.temperatureExt  = pl.temperatureExt;
-  wpl.ts              = (uint32_t)time(nullptr);   // Unix time (сек)
+  wpl.temperature = pl.temperature;
+  wpl.humidity = pl.humidity;
+  wpl.temperatureExt = pl.temperatureExt;
+  wpl.ts = (uint32_t)time(nullptr);  // Unix time (сек)
 
   // 2. Собираем WS frame
   WsFrame f;
